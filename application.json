@@ -1,0 +1,15 @@
+{
+    "server": {
+        "port": 8080,
+        "compression": {
+            "enabled": true,
+            "mime-types": "application/json,text/csv",
+            "min-response-size": 2048
+        }
+    },
+    "rProps": {
+        "dataDir": "data",
+        "indexDir": "build/r-index",
+        "maxRows": 2500
+    }
+}
