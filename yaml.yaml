@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Recording API
+  version: 0.1.0
+  description: >
+    recording API
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: recordings
+paths:
+  /api/recordings/{recordingId}:
+    get:
+      tags: [recordings]
+      operationId: getRecording
+      summary: Bounds and timelines for one recording
+      parameters:
+        - $ref: "#/components/parameters/RecordingId"
+      responses:
+        "200":
+          description: Recording summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recording"
+        "404":
+          description: Unknown recording
+  /api/recordings/{recordingId}/at:
+    get:
+      tags: [recordings]
+      operationId: getMessagesAt
+      summary: Latest message on every timeline at one time
+      parameters:
+        - $ref: "#/components/parameters/RecordingId"
+        - $ref: "#/components/parameters/Time"
+      responses:
+        "200":
+          description: One current message per timeline that covers this time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageSnapshot"
+        "404":
+          description: Unknown recording
+  /api/recordings/{recordingId}/window:
+    get:
+      tags: [recordings]
+      operationId: getRecordingWindow
+      summary: Bucketed messages inside a span of at most 30 seconds
+      parameters:
+        - $ref: "#/components/parameters/RecordingId"
+        - $ref: "#/components/parameters/Start"
+        - $ref: "#/components/parameters/End"
+        - $ref: "#/components/parameters/MaxRows"
+      responses:
+        "200":
+          description: Kept rows in the span, read from the bucket index
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordingWindow"
+        "400":
+          description: The span is reversed
+        "404":
+          description: Unknown recording
+  /api/recordings/{recordingId}/names/{name}/csv:
+    get:
+      tags: [recordings]
+      operationId: streamNameCsv
+      summary: Stream every timeline for one name as CSV
+      parameters:
+        - $ref: "#/components/parameters/RecordingId"
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          description: CSV body with time in seconds
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Unknown recording or name
+components:
+  parameters:
+    RecordingId:
+      name: recordingId
+      in: path
+      required: true
+      schema:
+        type: string
+    Name:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    Time:
+      name: time
+      in: query
+      required: true
+      description: Playhead time in seconds
+      schema:
+        type: number
+        format: double
+    Start:
+      name: start
+      in: query
+      required: true
+      description: Span start in seconds
+      schema:
+        type: number
+        format: double
+    End:
+      name: end
+      in: query
+      required: true
+      description: Span end in seconds
+      schema:
+        type: number
+        format: double
+    MaxRows:
+      name: maxRows
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        default: 2500
+        minimum: 1
+        maximum: 20000
+  schemas:
+    Recording:
+      type: object
+      required: [id, start, end, timelines]
+      properties:
+        id:
+          type: string
+        start:
+          type: number
+          format: double
+          description: Seconds
+        end:
+          type: number
+          format: double
+          description: Seconds
+        timelines:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineSummary"
+    TimelineSummary:
+      type: object
+      required: [id, name, rows, start, end, columns]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        rows:
+          type: integer
+          format: int32
+        start:
+          type: number
+          format: double
+        end:
+          type: number
+          format: double
+        columns:
+          type: array
+          items:
+            type: string
+    MessageSnapshot:
+      type: object
+      required: [recordingId, time, messages]
+      properties:
+        recordingId:
+          type: string
+        time:
+          type: number
+          format: double
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineMessage"
+    RecordingWindow:
+      type: object
+      required: [recordingId, start, end, timelines]
+      properties:
+        recordingId:
+          type: string
+        start:
+          type: number
+          format: double
+        end:
+          type: number
+          format: double
+        timelines:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineSlice"
+    TimelineSlice:
+      type: object
+      required: [id, name, returnedRows, stride, messages]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        returnedRows:
+          type: integer
+          format: int32
+        stride:
+          type: integer
+          format: int32
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineMessage"
+    TimelineMessage:
+      type: object
+      required: [time, name, timeline, fields]
+      properties:
+        time:
+          type: number
+          format: double
+        name:
+          type: string
+        timeline:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
