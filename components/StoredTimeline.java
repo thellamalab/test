@@ -183,6 +183,21 @@ public final class StoredTimeline {
         return buffer.array();
     }
 
-    public record Sample(double time, Map<String, String> fields) {
+    public static final class Sample {
+        private final double time;
+        private final Map<String, String> fields;
+
+        public Sample(double time, Map<String, String> fields) {
+            this.time = time;
+            this.fields = fields;
+        }
+
+        public double time() {
+            return time;
+        }
+
+        public Map<String, String> fields() {
+            return fields;
+        }
     }
 }

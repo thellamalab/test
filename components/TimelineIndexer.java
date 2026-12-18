@@ -316,14 +316,43 @@ public final class TimelineIndexer {
         }
     }
 
-    public record IndexedFile(FileChannel channel, List<StoredTimeline> timelines) implements AutoCloseable {
+    public static final class IndexedFile implements AutoCloseable {
+        private final FileChannel channel;
+        private final List<StoredTimeline> timelines;
+
+        public IndexedFile(FileChannel channel, List<StoredTimeline> timelines) {
+            this.channel = channel;
+            this.timelines = timelines;
+        }
+
+        public FileChannel channel() {
+            return channel;
+        }
+
+        public List<StoredTimeline> timelines() {
+            return timelines;
+        }
+
         @Override
         public void close() throws IOException {
             channel.close();
         }
     }
 
-    private record Written(String id, String name, List<String> columns, double[] times, long[] bounds) {
+    private static final class Written {
+        private final String id;
+        private final String name;
+        private final List<String> columns;
+        private final double[] times;
+        private final long[] bounds;
+
+        private Written(String id, String name, List<String> columns, double[] times, long[] bounds) {
+            this.id = id;
+            this.name = name;
+            this.columns = columns;
+            this.times = times;
+            this.bounds = bounds;
+        }
     }
 
     private static final class HeldRow {

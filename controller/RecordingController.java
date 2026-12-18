@@ -178,8 +178,16 @@ public class RecordingController implements RecordingsApi {
         return output.toByteArray();
     }
 
-    private record PlacedRow(StoredTimeline timeline, Sample sample) {
-        double time() {
+    private static final class PlacedRow {
+        private final StoredTimeline timeline;
+        private final Sample sample;
+
+        private PlacedRow(StoredTimeline timeline, Sample sample) {
+            this.timeline = timeline;
+            this.sample = sample;
+        }
+
+        private double time() {
             return sample.time();
         }
     }

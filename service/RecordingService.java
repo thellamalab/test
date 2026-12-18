@@ -64,7 +64,22 @@ public class RecordingService {
         return new WindowIndexes(stride, indexes);
     }
 
-    public record WindowIndexes(int stride, List<Integer> indexes) {
+    public static final class WindowIndexes {
+        private final int stride;
+        private final List<Integer> indexes;
+
+        public WindowIndexes(int stride, List<Integer> indexes) {
+            this.stride = stride;
+            this.indexes = indexes;
+        }
+
+        public int stride() {
+            return stride;
+        }
+
+        public List<Integer> indexes() {
+            return indexes;
+        }
     }
 
     public int maxRows(Integer requested) {
